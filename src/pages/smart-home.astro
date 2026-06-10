@@ -1,0 +1,393 @@
+---
+import Layout from '~/layouts/BaseLayout.astro';
+import Icon from '~/components/widgets/smarthome/Icon.astro';
+import Tile from '~/components/widgets/smarthome/Tile.astro';
+import RoomSection from '~/components/widgets/smarthome/RoomSection.astro';
+import { getHomePermalink } from '~/utils/permalinks';
+
+const meta = {
+  title: 'Zuhause — Smart Home Dashboard',
+  description: 'Ein HomeKit-inspiriertes Dashboard für Home Assistant.',
+};
+---
+
+<Layout {meta}>
+  <div class="min-h-screen bg-slate-100 dark:bg-black">
+    <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Top bar -->
+      <header class="mb-6 flex items-center justify-between">
+        <a
+          href={getHomePermalink()}
+          class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+        >
+          <Icon name="chevron-right" class="h-4 w-4 rotate-180" />
+          Website
+        </a>
+        <button
+          type="button"
+          data-aw-toggle-color-scheme
+          class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-black/5 dark:bg-zinc-800/80 dark:text-slate-300 dark:ring-white/5"
+          aria-label="Hell-/Dunkelmodus umschalten"
+        >
+          <Icon name="sun" class="h-5 w-5 dark:hidden" />
+          <Icon name="moon" class="hidden h-5 w-5 dark:block" />
+        </button>
+      </header>
+
+      <!-- Greeting -->
+      <div class="mb-6">
+        <p class="text-sm font-medium text-slate-500 dark:text-slate-400" data-clock-date>Mittwoch, 10. Juni</p>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+          <span data-greeting>Willkommen zurück</span> — <span data-clock-time>20:14</span>
+        </h1>
+      </div>
+
+      <!-- Status row -->
+      <div class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Tile icon="cloud" title="Wetter" value="Bewölkt · 18°C" color="blue" entity="weather.swis_punkt" />
+        <Tile
+          icon="user"
+          title="Anwesenheit"
+          value="Zuhause"
+          color="green"
+          entity="input_select.anwesenheitsstatus"
+        />
+        <Tile
+          icon="shield-check"
+          title="Alarmanlage"
+          value="Unscharf"
+          color="red"
+          state="off"
+          toggle
+          onLabel="Scharf"
+          offLabel="Unscharf"
+          entity="alarm_control_panel.aqara_hub_m3_bf68_security_system"
+        />
+        <Tile icon="download" title="Updates" value="32 verfügbar" color="orange" entity="update.*" />
+      </div>
+
+      <!-- Favoriten -->
+      <RoomSection title="Favoriten">
+        <Tile
+          icon="bulb"
+          title="Deckenlampen"
+          color="amber"
+          state="on"
+          toggle
+          value="80%"
+          percent={80}
+          size="lg"
+          entity="light.deckenlampen"
+        />
+        <Tile
+          icon="bulb"
+          title="Flur"
+          color="amber"
+          state="off"
+          toggle
+          size="lg"
+          entity="light.flur_deckenspots"
+        />
+        <Tile
+          icon="lock"
+          title="Haustür"
+          color="green"
+          state="on"
+          toggle
+          onLabel="Verriegelt"
+          offLabel="Entriegelt"
+          size="lg"
+          entity="lock.smart_lock_pro"
+        />
+        <Tile
+          icon="blinds"
+          title="Markise"
+          color="blue"
+          state="on"
+          value="55% ausgefahren"
+          percent={55}
+          size="lg"
+          entity="cover.markise"
+        />
+        <Tile
+          icon="vacuum"
+          title="Saugroboter"
+          color="cyan"
+          state="on"
+          value="Reinigt · Wohnzimmer"
+          percent={42}
+          size="lg"
+          entity="vacuum.saros_10r"
+        />
+        <Tile
+          icon="shield-check"
+          title="Sicherheit"
+          color="red"
+          state="off"
+          toggle
+          onLabel="Scharf"
+          offLabel="Unscharf"
+          size="lg"
+          entity="alarm_control_panel.aqara_hub_m3_bf68_security_system"
+        />
+        <Tile
+          icon="tv"
+          title="Fernseher"
+          color="purple"
+          state="off"
+          toggle
+          size="lg"
+          entity="input_boolean.fernseher"
+        />
+        <Tile
+          icon="washing-machine"
+          title="Waschmaschine"
+          color="cyan"
+          state="on"
+          value="Schleudern · noch 12 Min"
+          percent={70}
+          size="lg"
+          entity="sensor.waschmaschine_zustand"
+        />
+      </RoomSection>
+
+      <!-- Wohnzimmer -->
+      <RoomSection title="Wohnzimmer">
+        <Tile icon="bulb" title="Alle Lichter" color="amber" state="off" toggle entity="light.gruppe_alle" />
+        <Tile
+          icon="bulb"
+          title="Sternenlicht"
+          color="pink"
+          state="off"
+          toggle
+          entity="switch.wohnzimmer_sternenlicht"
+        />
+        <Tile
+          icon="speaker"
+          title="HomePod"
+          color="purple"
+          state="on"
+          value="Spielt: Lo-Fi Beats"
+          entity="media_player.homepod_mini_2"
+        />
+        <Tile icon="window" title="Fenster" color="green" state="off" value="Geschlossen" entity="binary_sensor.fenster" />
+        <Tile icon="bolt" title="Stromverbrauch" color="slate" value="182 W" entity="sensor.lichtschalter_wohnzimmer_power" />
+      </RoomSection>
+
+      <!-- Küche -->
+      <RoomSection title="Küche">
+        <Tile
+          icon="bulb"
+          title="Deckenspots"
+          color="amber"
+          state="on"
+          toggle
+          value="100%"
+          percent={100}
+          entity="light.kueche_deckenspots"
+        />
+        <Tile
+          icon="bulb"
+          title="Hängeschränke"
+          color="amber"
+          state="off"
+          toggle
+          entity="switch.lichtschalter_kuche_l1"
+        />
+        <Tile
+          icon="dishwasher"
+          title="Spülmaschine"
+          color="cyan"
+          state="on"
+          value="Eco 50° · noch 1 Std 12 Min"
+          percent={35}
+          entity="sensor.spulmaschine_zustand"
+        />
+        <Tile
+          icon="thermometer"
+          title="Klima Küche"
+          color="slate"
+          value="21.4°C · 46%"
+          entity="sensor.temperatursensor_temperature"
+        />
+        <Tile icon="leaf" title="Müll" color="green" value="Morgen: Gelber Sack" entity="calendar.mull" />
+      </RoomSection>
+
+      <!-- Bad -->
+      <RoomSection title="Bad">
+        <Tile
+          icon="bulb"
+          title="Deckenspots"
+          color="amber"
+          state="on"
+          toggle
+          value="60%"
+          percent={60}
+          entity="light.bad_deckenspots"
+        />
+        <Tile icon="mirror" title="Spiegellicht" color="amber" state="off" toggle entity="light.spiegel" />
+        <Tile icon="wind" title="Lüfter" color="cyan" state="off" toggle entity="switch.dusche" />
+        <Tile
+          icon="thermometer"
+          title="Heizung"
+          color="orange"
+          state="on"
+          value="21.0°C · Soll 21.5°C"
+          entity="climate.thermostat"
+        />
+        <Tile
+          icon="window"
+          title="Fenster"
+          color="green"
+          state="off"
+          value="Geschlossen"
+          entity="binary_sensor.thermostat_window_open"
+        />
+      </RoomSection>
+
+      <!-- Schlafzimmer -->
+      <RoomSection title="Schlafzimmer">
+        <Tile icon="bulb" title="Deckenlampe" color="amber" state="off" toggle entity="light.deckenlampe" />
+        <Tile
+          icon="thermometer"
+          title="Temperatur"
+          color="slate"
+          value="19.8°C · 51%"
+          entity="sensor.temperaturssensor_temperature"
+        />
+        <Tile icon="door" title="Tür" color="green" state="off" value="Geschlossen" entity="binary_sensor.schlafzimmertur_contact" />
+        <Tile icon="clock" title="Wecker" color="slate" value="06:30 · Rasmus" entity="input_datetime.next_alarm_rasmus" />
+      </RoomSection>
+
+      <!-- Arbeitszimmer -->
+      <RoomSection title="Arbeitszimmer">
+        <Tile
+          icon="bulb"
+          title="Schreibtischlampe"
+          color="amber"
+          state="on"
+          toggle
+          value="45%"
+          percent={45}
+          entity="light.schreibttisch"
+        />
+        <Tile
+          icon="device-desktop"
+          title="Computer"
+          color="blue"
+          state="on"
+          value="Aktiv · 142 W"
+          entity="switch.computer"
+        />
+        <Tile icon="door" title="Tür" color="green" state="off" value="Geschlossen" entity="binary_sensor.arbeitszimmertur_contact" />
+        <Tile
+          icon="lock"
+          title="Lichtsteuerung sperren"
+          color="slate"
+          state="off"
+          toggle
+          entity="input_boolean.lichtsteuerung_sperren"
+        />
+      </RoomSection>
+
+      <!-- Flur & Eingang -->
+      <RoomSection title="Flur & Eingang">
+        <Tile
+          icon="user"
+          title="Bewegung Flur"
+          color="slate"
+          state="off"
+          value="Keine Bewegung"
+          entity="binary_sensor.bewegungsmelder_flur_occupancy"
+        />
+        <Tile icon="door" title="Haustür" color="green" state="off" value="Geschlossen" entity="binary_sensor.haustur_contact" />
+        <Tile icon="lock-open" title="Türöffner" color="blue" value="Antippen zum Öffnen" entity="input_button.haustur" />
+        <Tile icon="door" title="Außentüren" color="green" state="off" value="Alle geschlossen" entity="binary_sensor.aussentueren" />
+      </RoomSection>
+
+      <!-- Außen & Balkon -->
+      <RoomSection title="Außen & Balkon">
+        <Tile icon="bulb" title="Balkonlicht" color="amber" state="off" toggle entity="light.balkonlicht" />
+        <Tile icon="cloud" title="Wetter" color="blue" value="Bewölkt · 18°C" entity="weather.swis_punkt" />
+        <Tile icon="sun" title="Sonnenuntergang" color="orange" value="21:42 Uhr" entity="sensor.sun_next_setting" />
+        <Tile icon="leaf" title="Netz-CO₂" color="green" value="320 g/kWh" entity="sensor.electricity_maps_co2_intensitat" />
+      </RoomSection>
+
+      <!-- Klima & Energie -->
+      <RoomSection title="Klima & Energie">
+        <Tile icon="bolt" title="Energie heute" color="amber" value="8.4 kWh" entity="sensor.energy_sum" />
+        <Tile
+          icon="washing-machine"
+          title="Waschmaschine"
+          color="cyan"
+          value="612 W"
+          entity="sensor.waschmaschine_aktuelle_leistung"
+        />
+        <Tile
+          icon="dishwasher"
+          title="Spülmaschine"
+          color="cyan"
+          value="1840 W"
+          entity="sensor.spulmaschine_aktuelle_leistung"
+        />
+        <Tile
+          icon="device-desktop"
+          title="Computer"
+          color="blue"
+          value="142 W"
+          entity="sensor.computer_scheinleistung"
+        />
+        <Tile icon="bolt" title="Sternenlicht" color="pink" value="4 W" entity="sensor.smart_plug_mini_leistung" />
+        <Tile
+          icon="leaf"
+          title="Fossile Energie"
+          color="orange"
+          value="38%"
+          entity="sensor.electricity_maps_anteil_fossiler_energietrager"
+        />
+      </RoomSection>
+
+      <!-- Personen -->
+      <RoomSection title="Personen">
+        <Tile icon="user" title="Rasmus" color="green" value="Zuhause" entity="person.rasmus" />
+        <Tile icon="user" title="Emma" color="slate" value="Unterwegs · 8 Min entfernt" entity="person.emma" />
+        <Tile icon="wifi" title="Gäste-WLAN" color="slate" value="2 Geräte verbunden" entity="sensor.anzahl_gastgerate" />
+      </RoomSection>
+    </div>
+  </div>
+
+  <script>
+    function initTiles() {
+      document.querySelectorAll('[data-tile][data-toggle="true"]').forEach((tile) => {
+        tile.addEventListener('click', () => {
+          const next = tile.dataset.state === 'on' ? 'off' : 'on';
+          tile.dataset.state = next;
+          if (tile.dataset.fixedValue !== 'true') {
+            const subtitle = tile.querySelector('[data-subtitle]');
+            if (subtitle) subtitle.textContent = next === 'on' ? tile.dataset.onLabel || 'An' : tile.dataset.offLabel || 'Aus';
+          }
+        });
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const time = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+      const date = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+      const hour = now.getHours();
+      const greeting = hour < 11 ? 'Guten Morgen, Rasmus' : hour < 18 ? 'Guten Tag, Rasmus' : 'Guten Abend, Rasmus';
+
+      const timeEl = document.querySelector('[data-clock-time]');
+      const dateEl = document.querySelector('[data-clock-date]');
+      const greetingEl = document.querySelector('[data-greeting]');
+
+      if (timeEl) timeEl.textContent = time;
+      if (dateEl) dateEl.textContent = date.charAt(0).toUpperCase() + date.slice(1);
+      if (greetingEl) greetingEl.textContent = greeting;
+    }
+
+    initTiles();
+    updateClock();
+    setInterval(updateClock, 30000);
+  </script>
+</Layout>

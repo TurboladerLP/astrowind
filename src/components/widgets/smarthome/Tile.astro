@@ -1,0 +1,145 @@
+---
+import Icon from './Icon.astro';
+
+export interface Props {
+  icon: string;
+  title: string;
+  value?: string;
+  state?: 'on' | 'off' | 'neutral' | 'alert';
+  color?: 'amber' | 'blue' | 'green' | 'red' | 'purple' | 'cyan' | 'orange' | 'slate' | 'pink';
+  toggle?: boolean;
+  onLabel?: string;
+  offLabel?: string;
+  percent?: number;
+  size?: 'md' | 'lg';
+  entity?: string;
+}
+
+const {
+  icon,
+  title,
+  value,
+  state = 'neutral',
+  color = 'slate',
+  toggle = false,
+  onLabel = 'An',
+  offLabel = 'Aus',
+  percent,
+  size = 'md',
+  entity,
+} = Astro.props;
+
+const ACCENTS: Record<string, { accent: string; soft: string; softDark: string }> = {
+  amber: { accent: '#f59e0b', soft: 'rgba(245,158,11,.12)', softDark: 'rgba(245,158,11,.18)' },
+  blue: { accent: '#3b82f6', soft: 'rgba(59,130,246,.12)', softDark: 'rgba(59,130,246,.2)' },
+  green: { accent: '#10b981', soft: 'rgba(16,185,129,.12)', softDark: 'rgba(16,185,129,.2)' },
+  red: { accent: '#ef4444', soft: 'rgba(239,68,68,.12)', softDark: 'rgba(239,68,68,.2)' },
+  purple: { accent: '#a855f7', soft: 'rgba(168,85,247,.12)', softDark: 'rgba(168,85,247,.2)' },
+  cyan: { accent: '#06b6d4', soft: 'rgba(6,182,212,.12)', softDark: 'rgba(6,182,212,.2)' },
+  orange: { accent: '#f97316', soft: 'rgba(249,115,22,.12)', softDark: 'rgba(249,115,22,.2)' },
+  pink: { accent: '#ec4899', soft: 'rgba(236,72,153,.12)', softDark: 'rgba(236,72,153,.2)' },
+  slate: { accent: '#64748b', soft: 'rgba(100,116,139,.1)', softDark: 'rgba(148,163,184,.16)' },
+};
+
+const a = ACCENTS[color] ?? ACCENTS.slate;
+const hasFixedValue = value !== undefined;
+const displayValue = value ?? (state === 'on' ? onLabel : offLabel);
+---
+
+<div
+  class:list={[
+    'tile group relative flex flex-col justify-between overflow-hidden rounded-2xl p-4 shadow-sm ring-1 ring-black/5 dark:ring-white/5 transition-all duration-300',
+    size === 'lg' ? 'min-h-[140px]' : 'min-h-[108px]',
+    toggle && 'cursor-pointer select-none hover:shadow-md active:scale-[0.97]',
+  ]}
+  data-tile
+  data-state={state}
+  data-toggle={toggle ? 'true' : 'false'}
+  data-fixed-value={hasFixedValue ? 'true' : 'false'}
+  data-on-label={onLabel}
+  data-off-label={offLabel}
+  data-entity={entity}
+  style={`--accent:${a.accent};--accent-soft:${a.soft};--accent-soft-dark:${a.softDark};`}
+>
+  <div class="tile-badge inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-300">
+    <Icon name={icon} class={size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'} />
+  </div>
+  <div class="mt-3 min-w-0">
+    <p class="tile-title truncate text-sm font-semibold leading-tight transition-colors duration-300">{title}</p>
+    <p class="tile-value mt-0.5 truncate text-xs transition-colors duration-300" data-subtitle>{displayValue}</p>
+  </div>
+  {
+    percent !== undefined && (
+      <div class="tile-bar mt-2 h-1 w-full overflow-hidden rounded-full">
+        <div class="tile-bar-fill h-full rounded-full" style={`width:${percent}%`} />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .tile {
+    background-color: white;
+  }
+  :global(.dark) .tile {
+    background-color: rgb(39 39 42 / 0.8);
+  }
+  .tile-badge {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+  :global(.dark) .tile-badge {
+    background-color: var(--accent-soft-dark);
+  }
+  .tile-title {
+    color: rgb(15 23 42);
+  }
+  :global(.dark) .tile-title {
+    color: white;
+  }
+  .tile-value {
+    color: rgb(100 116 139);
+  }
+  :global(.dark) .tile-value {
+    color: rgb(148 163 184);
+  }
+  .tile-bar {
+    background-color: rgb(0 0 0 / 0.06);
+  }
+  :global(.dark) .tile-bar {
+    background-color: rgb(255 255 255 / 0.08);
+  }
+  .tile-bar-fill {
+    background-color: var(--accent);
+    transition: opacity 0.3s;
+  }
+
+  .tile[data-state='on'],
+  .tile[data-state='alert'] {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, white), var(--accent));
+  }
+  .tile[data-state='on'] .tile-badge,
+  .tile[data-state='alert'] .tile-badge {
+    background-color: rgb(255 255 255 / 0.25);
+    color: white;
+  }
+  .tile[data-state='on'] .tile-title,
+  .tile[data-state='alert'] .tile-title {
+    color: white;
+  }
+  .tile[data-state='on'] .tile-value,
+  .tile[data-state='alert'] .tile-value {
+    color: rgb(255 255 255 / 0.85);
+  }
+  .tile[data-state='on'] .tile-bar,
+  .tile[data-state='alert'] .tile-bar {
+    background-color: rgb(255 255 255 / 0.25);
+  }
+  .tile[data-state='on'] .tile-bar-fill,
+  .tile[data-state='alert'] .tile-bar-fill {
+    background-color: white;
+  }
+  .tile[data-state='off'] .tile-bar-fill {
+    opacity: 0.35;
+  }
+</style>
